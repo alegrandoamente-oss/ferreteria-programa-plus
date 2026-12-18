@@ -1,0 +1,6 @@
+{
+  "name": "Ferretería Programa Plus",
+  "description": "Sistema de gestión offline para ferretería en Guaraníes (Gs.): catálogo rápido, presupuestos por WhatsApp, ventas editables, carga por lote y modo cliente con PIN.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
