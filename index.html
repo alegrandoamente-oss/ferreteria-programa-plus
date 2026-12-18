@@ -224,6 +224,91 @@
       display: none;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .sync-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    .sync-btn.is-synced {
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .sync-btn.is-online {
+      color: #93C5FD;
+      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .sync-btn.is-syncing {
+      color: #93C5FD;
+    }
+
+    .sync-btn.is-offline {
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .sync-btn.is-error {
+      color: #FCD34D;
+      border-color: rgba(217, 119, 6, 0.45);
+      background: rgba(217, 119, 6, 0.15);
+    }
+
+    .sync-btn-text {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    .sync-state-label {
+      font-weight: 700;
+    }
+
+    .sync-state-label.synced { color: var(--success); }
+    .sync-state-label.online { color: var(--primary); }
+    .sync-state-label.syncing { color: var(--primary); }
+    .sync-state-label.offline { color: var(--muted); }
+    .sync-state-label.error { color: var(--warning); }
+
+    @media (min-width: 640px) {
+      .sync-btn-text {
+        display: inline;
+      }
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1468,10 +1553,16 @@
         <button type="button" class="desktop-tab" data-tab="ajustes" aria-selected="false">Ajustes</button>
       </nav>
 
-      <button type="button" class="lock-btn" id="lock-toggle-btn" title="Bloquear o desbloquear edición (Modo cliente)">
-        <span id="lock-icon-slot" aria-hidden="true"></span>
-        <span class="lock-btn-text" id="lock-label-text">Bloquear</span>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="sync-btn is-offline" id="sync-status-btn" title="Estado de sincronización con Supabase (clic para sincronizar)">
+          <span id="sync-icon-slot" aria-hidden="true"></span>
+          <span class="sync-btn-text" id="sync-label-text">Offline</span>
+        </button>
+        <button type="button" class="lock-btn" id="lock-toggle-btn" title="Bloquear o desbloquear edición (Modo cliente)">
+          <span id="lock-icon-slot" aria-hidden="true"></span>
+          <span class="lock-btn-text" id="lock-label-text">Bloquear</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1818,6 +1909,19 @@
         <div class="status-summary" id="settings-backup-status"></div>
       </div>
 
+      <div class="card" style="margin-bottom: 14px;" id="supabase-sync-card">
+        <h2 class="card-title">Sincronización en la nube (Supabase)</h2>
+        <p class="card-sub">Funciona 100% offline con <code>localStorage</code> y sincroniza automáticamente al iniciar y al grabar cuando hay internet. Usa únicamente la clave pública (<code>publishable key</code>).</p>
+        <div class="status-summary" id="supabase-status-detail" style="margin-bottom: 10px;"></div>
+        <div class="field-hint" id="supabase-help-note" style="margin-bottom: 12px;"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="supabase-sync-now-btn">Sincronizar ahora</button>
+          <button type="button" class="btn btn-outline btn-sm" id="supabase-push-all-btn">Subir todo a la nube</button>
+          <button type="button" class="btn btn-outline btn-sm" id="supabase-copy-sql-btn">Copiar script SQL</button>
+          <button type="button" class="btn btn-outline btn-sm" id="supabase-download-sql-btn">Descargar .sql</button>
+        </div>
+      </div>
+
       <div class="card locked-card hidden" id="ajustes-locked-box"></div>
 
       <div id="ajustes-unlocked-content">
@@ -2073,6 +2177,97 @@
       const STORAGE_KEY = 'ferreteria_programa_plus_v1';
       const PAGE_SIZE = 50;
       const SEARCH_DEBOUNCE_MS = 180;
+      const SUPABASE_URL = 'https://gisdgqvktlfbfvivamro.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eaR3oRZ7pT5OJgQb3LmSCg_DzwL1Gaa';
+      const SYNC_DEBOUNCE_MS = 700;
+      const SYNC_BATCH_SIZE = 200;
+      const SUPABASE_SQL_SCRIPT = `-- Ferretería Programa Plus · Esquema SQL para Supabase
+-- Ejecuta en: Supabase Dashboard > SQL Editor > New Query
+
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create table if not exists public.catalogo (
+  id text primary key,
+  codigo text not null default '',
+  categoria text not null default 'General',
+  nombre text not null,
+  medida text not null default '',
+  publico bigint not null default 0 check (publico >= 0),
+  mayorista bigint not null default 0 check (mayorista >= 0),
+  cuanto_pagaron bigint not null default 0 check (cuanto_pagaron >= 0),
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists catalogo_categoria_idx on public.catalogo (categoria);
+create index if not exists catalogo_codigo_idx on public.catalogo (codigo);
+create index if not exists catalogo_updated_at_idx on public.catalogo (updated_at desc);
+
+drop trigger if exists trg_catalogo_updated_at on public.catalogo;
+create trigger trg_catalogo_updated_at
+  before update on public.catalogo
+  for each row
+  execute function public.set_updated_at();
+
+create table if not exists public.ventas (
+  id text primary key,
+  fecha date not null default current_date,
+  product_id text not null default '',
+  descripcion text not null,
+  cantidad numeric(12, 2) not null default 1 check (cantidad > 0),
+  total bigint not null default 0 check (total >= 0),
+  pagado bigint not null default 0 check (pagado >= 0),
+  nota text not null default '',
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists ventas_fecha_idx on public.ventas (fecha desc);
+create index if not exists ventas_updated_at_idx on public.ventas (updated_at desc);
+
+drop trigger if exists trg_ventas_updated_at on public.ventas;
+create trigger trg_ventas_updated_at
+  before update on public.ventas
+  for each row
+  execute function public.set_updated_at();
+
+create table if not exists public.ajustes (
+  id text primary key default 'main',
+  store_name text not null default 'Ferretería Programa Plus',
+  location text not null default 'Asunción, Paraguay',
+  whatsapp text not null default '',
+  pin_enabled boolean not null default true,
+  pin text not null default '1234',
+  categories jsonb not null default '["Electricidad","Iluminación","Herramientas","Plomería","Fijaciones"]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists trg_ajustes_updated_at on public.ajustes;
+create trigger trg_ajustes_updated_at
+  before update on public.ajustes
+  for each row
+  execute function public.set_updated_at();
+
+alter table public.catalogo enable row level security;
+alter table public.ventas enable row level security;
+alter table public.ajustes enable row level security;
+
+drop policy if exists "catalogo_anon_all" on public.catalogo;
+create policy "catalogo_anon_all" on public.catalogo for all to anon, authenticated using (true) with check (true);
+
+drop policy if exists "ventas_anon_all" on public.ventas;
+create policy "ventas_anon_all" on public.ventas for all to anon, authenticated using (true) with check (true);
+
+drop policy if exists "ajustes_anon_all" on public.ajustes;
+create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticated using (true) with check (true);`;
       const MONTHS_ES = [
         'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
         'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
@@ -2311,12 +2506,20 @@
           products,
           categories: ['Electricidad', 'Iluminación', 'Herramientas', 'Plomería', 'Fijaciones'],
           sales,
+          deletedProducts: [],
+          deletedSales: [],
           settings: {
             storeName: 'Ferretería Programa Plus',
             location: 'Asunción, Paraguay',
             whatsapp: '595981000000',
             pinEnabled: true,
             pin: '1234'
+          },
+          sync: {
+            dirtyProductIds: [],
+            dirtySaleIds: [],
+            dirtySettings: false,
+            lastSyncedAt: null
           },
           lastSavedAt: new Date().toISOString()
         };
@@ -2343,6 +2546,11 @@
       let pendingConfirmCallback = null;
       let pendingImportPayload = null;
       let searchIndex = new Map(); // productId -> normalized string
+
+      let syncStatus = navigator.onLine ? 'online' : 'offline'; // 'offline' | 'online' | 'syncing' | 'synced' | 'error'
+      let syncMessage = navigator.onLine ? 'Listo para sincronizar' : 'Sin conexión · usando cache local';
+      let isSyncing = false;
+      let syncDebounceTimer = null;
 
       /* ================= STORAGE ================= */
       function sanitizeState(raw) {
@@ -2387,12 +2595,36 @@
           pin: String(raw.settings?.pin ?? '1234').replace(/[^\d]/g, '').slice(0, 6)
         };
 
+        const deletedProducts = Array.isArray(raw.deletedProducts)
+          ? raw.deletedProducts.filter((x) => x && x.id).map((x) => ({
+              id: String(x.id),
+              updated_at: String(x.updated_at || new Date().toISOString())
+            }))
+          : [];
+
+        const deletedSales = Array.isArray(raw.deletedSales)
+          ? raw.deletedSales.filter((x) => x && x.id).map((x) => ({
+              id: String(x.id),
+              updated_at: String(x.updated_at || new Date().toISOString())
+            }))
+          : [];
+
+        const sync = {
+          dirtyProductIds: Array.isArray(raw.sync?.dirtyProductIds) ? Array.from(new Set(raw.sync.dirtyProductIds.map(String))) : [],
+          dirtySaleIds: Array.isArray(raw.sync?.dirtySaleIds) ? Array.from(new Set(raw.sync.dirtySaleIds.map(String))) : [],
+          dirtySettings: Boolean(raw.sync?.dirtySettings),
+          lastSyncedAt: raw.sync?.lastSyncedAt ? String(raw.sync.lastSyncedAt) : null
+        };
+
         return {
           version: 1,
           products,
           categories: Array.from(catSet).sort((a, b) => a.localeCompare(b, 'es')),
           sales,
+          deletedProducts,
+          deletedSales,
           settings,
+          sync,
           lastSavedAt: raw.lastSavedAt || new Date().toISOString()
         };
       }
@@ -2411,7 +2643,48 @@
         }
       }
 
-      function persistState() {
+      function ensureSyncStruct() {
+        if (!state.sync) {
+          state.sync = { dirtyProductIds: [], dirtySaleIds: [], dirtySettings: false, lastSyncedAt: null };
+        }
+        if (!Array.isArray(state.deletedProducts)) state.deletedProducts = [];
+        if (!Array.isArray(state.deletedSales)) state.deletedSales = [];
+      }
+
+      function markProductDirty(id) {
+        ensureSyncStruct();
+        if (!id) return;
+        if (!state.sync.dirtyProductIds.includes(id)) state.sync.dirtyProductIds.push(id);
+      }
+
+      function markSaleDirty(id) {
+        ensureSyncStruct();
+        if (!id) return;
+        if (!state.sync.dirtySaleIds.includes(id)) state.sync.dirtySaleIds.push(id);
+      }
+
+      function markSettingsDirty() {
+        ensureSyncStruct();
+        state.sync.dirtySettings = true;
+      }
+
+      function recordDeletedProduct(id) {
+        ensureSyncStruct();
+        const now = new Date().toISOString();
+        state.deletedProducts = state.deletedProducts.filter((x) => x.id !== id);
+        state.deletedProducts.push({ id, updated_at: now });
+        markProductDirty(id);
+      }
+
+      function recordDeletedSale(id) {
+        ensureSyncStruct();
+        const now = new Date().toISOString();
+        state.deletedSales = state.deletedSales.filter((x) => x.id !== id);
+        state.deletedSales.push({ id, updated_at: now });
+        markSaleDirty(id);
+      }
+
+      function persistState(triggerCloudSync = false) {
         state.lastSavedAt = new Date().toISOString();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2419,6 +2692,390 @@
           showToast('Espacio de almacenamiento lleno. Exportá un respaldo JSON.', 'danger');
         }
         renderBackupStatus();
+        renderSyncUI();
+        if (triggerCloudSync) scheduleSync();
+      }
+
+      /* ================= SUPABASE OFFLINE-FIRST SYNC ================= */
+      function getSupabaseHeaders(extra = {}) {
+        // Importante: con clave sb_publishable_ se envía únicamente en el header apikey (no Authorization: Bearer).
+        return {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json',
+          ...extra
+        };
+      }
+
+      function setSyncState(status, message) {
+        syncStatus = status;
+        syncMessage = message;
+        renderSyncUI();
+      }
+
+      function getPendingSyncCount() {
+        ensureSyncStruct();
+        return state.sync.dirtyProductIds.length + state.sync.dirtySaleIds.length + (state.sync.dirtySettings ? 1 : 0);
+      }
+
+      function renderSyncUI() {
+        const btn = document.getElementById('sync-status-btn');
+        const iconSlot = document.getElementById('sync-icon-slot');
+        const labelEl = document.getElementById('sync-label-text');
+        const detailEl = document.getElementById('supabase-status-detail');
+        const helpEl = document.getElementById('supabase-help-note');
+        if (!btn) return;
+
+        let cls = 'is-offline';
+        let label = 'Offline';
+        let stateClass = 'offline';
+        let icon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+        if (syncStatus === 'syncing') {
+          cls = 'is-syncing';
+          label = 'Sincronizando...';
+          stateClass = 'syncing';
+          icon = `<svg class="spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`;
+        } else if (syncStatus === 'synced') {
+          cls = 'is-synced';
+          label = 'Sincronizado';
+          stateClass = 'synced';
+          icon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><path d="m9 15 2 2 4-4"/></svg>`;
+        } else if (syncStatus === 'online') {
+          cls = 'is-online';
+          label = 'Online';
+          stateClass = 'online';
+          icon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+        } else if (syncStatus === 'error') {
+          cls = 'is-error';
+          label = 'Error sync';
+          stateClass = 'error';
+          icon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
+        }
+
+        btn.className = `sync-btn ${cls}`;
+        iconSlot.innerHTML = icon;
+        labelEl.textContent = label;
+        btn.title = `${label}: ${syncMessage} (clic para sincronizar)`;
+
+        if (detailEl) {
+          const pending = getPendingSyncCount();
+          const lastSyncText = state.sync?.lastSyncedAt ? formatTimestamp(state.sync.lastSyncedAt) : 'Todavía no';
+          detailEl.innerHTML = `
+            <span class="sync-state-label ${stateClass}">Estado: ${escapeHtml(label)}</span>
+            <span>Última sync: ${escapeHtml(lastSyncText)}</span>
+            <span>Pendientes: ${pending}</span>
+            <span style="color:var(--muted);">Proyecto: ${escapeHtml(SUPABASE_URL)}</span>
+          `;
+        }
+        if (helpEl) {
+          helpEl.textContent = syncMessage;
+        }
+      }
+
+      async function sbFetchAll(table, query = '') {
+        const pageSize = 1000;
+        let offset = 0;
+        const rows = [];
+        while (true) {
+          const sep = query ? '&' : '';
+          const url = `${SUPABASE_URL}/rest/v1/${table}?select=*${sep}${query}&limit=${pageSize}&offset=${offset}`;
+          const res = await fetch(url, {
+            method: 'GET',
+            headers: getSupabaseHeaders()
+          });
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            const error = new Error(errText || `HTTP ${res.status}`);
+            error.status = res.status;
+            throw error;
+          }
+          const batch = await res.json();
+          if (!Array.isArray(batch)) break;
+          rows.push(...batch);
+          if (batch.length < pageSize) break;
+          offset += pageSize;
+        }
+        return rows;
+      }
+
+      async function sbUpsertChunks(table, payloadRows) {
+        for (let i = 0; i < payloadRows.length; i += SYNC_BATCH_SIZE) {
+          const chunk = payloadRows.slice(i, i + SYNC_BATCH_SIZE);
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=id`, {
+            method: 'POST',
+            headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+            body: JSON.stringify(chunk)
+          });
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            const error = new Error(errText || `HTTP ${res.status}`);
+            error.status = res.status;
+            throw error;
+          }
+        }
+      }
+
+      function productToRow(p, deleted = false, updatedAt = null) {
+        const row = {
+          id: String(p.id),
+          codigo: String(p.codigo || ''),
+          categoria: String(p.categoria || 'General'),
+          nombre: String(p.nombre || 'Sin nombre'),
+          medida: String(p.medida || ''),
+          publico: parseGs(p.publico),
+          mayorista: parseGs(p.mayorista),
+          cuanto_pagaron: parseGs(p.cuantoPagaron),
+          deleted: Boolean(deleted)
+        };
+        if (updatedAt) row.updated_at = updatedAt;
+        return row;
+      }
+
+      function rowToProduct(r) {
+        return {
+          id: String(r.id),
+          codigo: String(r.codigo || '').trim(),
+          categoria: String(r.categoria || 'General').trim() || 'General',
+          nombre: String(r.nombre || 'Sin nombre').trim(),
+          medida: String(r.medida || '').trim(),
+          publico: parseGs(r.publico),
+          mayorista: parseGs(r.mayorista),
+          cuantoPagaron: parseGs(r.cuanto_pagaron)
+        };
+      }
+
+      function saleToRow(s, deleted = false, updatedAt = null) {
+        const row = {
+          id: String(s.id),
+          fecha: /^\d{4}-\d{2}-\d{2}/.test(String(s.fecha || '')) ? String(s.fecha).slice(0, 10) : getTodayISO(),
+          product_id: String(s.productId || ''),
+          descripcion: String(s.descripcion || 'Venta'),
+          cantidad: Number(s.cantidad) > 0 ? Number(s.cantidad) : 1,
+          total: parseGs(s.total),
+          pagado: parseGs(s.pagado),
+          nota: String(s.nota || ''),
+          deleted: Boolean(deleted)
+        };
+        if (updatedAt) row.updated_at = updatedAt;
+        return row;
+      }
+
+      function rowToSale(r) {
+        return {
+          id: String(r.id),
+          fecha: /^\d{4}-\d{2}-\d{2}/.test(String(r.fecha || '')) ? String(r.fecha).slice(0, 10) : getTodayISO(),
+          productId: String(r.product_id || ''),
+          descripcion: String(r.descripcion || 'Venta').trim(),
+          cantidad: Number(r.cantidad) > 0 ? Number(r.cantidad) : 1,
+          total: parseGs(r.total),
+          pagado: parseGs(r.pagado),
+          nota: String(r.nota || '').trim()
+        };
+      }
+
+      function settingsToRow() {
+        return {
+          id: 'main',
+          store_name: state.settings.storeName,
+          location: state.settings.location,
+          whatsapp: state.settings.whatsapp,
+          pin_enabled: Boolean(state.settings.pinEnabled),
+          pin: state.settings.pin,
+          categories: state.categories
+        };
+      }
+
+      function scheduleSync() {
+        clearTimeout(syncDebounceTimer);
+        if (!navigator.onLine) {
+          setSyncState('offline', 'Cambios guardados en localStorage. Se subirán al volver la conexión.');
+          return;
+        }
+        setSyncState('online', 'Cambios locales pendientes de subir...');
+        syncDebounceTimer = setTimeout(() => {
+          syncWithSupabase({ manual: false, forcePushAll: false });
+        }, SYNC_DEBOUNCE_MS);
+      }
+
+      async function syncWithSupabase(opts = {}) {
+        const manual = Boolean(opts.manual);
+        const forcePushAll = Boolean(opts.forcePushAll);
+        if (isSyncing) return;
+
+        if (!navigator.onLine) {
+          setSyncState('offline', 'Sin conexión a internet. Trabajando con cache offline en localStorage.');
+          if (manual) showToast('Sin conexión. Tus datos siguen guardados localmente.', 'warning');
+          return;
+        }
+
+        ensureSyncStruct();
+        isSyncing = true;
+        setSyncState('syncing', 'Sincronizando catálogo, ventas y ajustes con Supabase...');
+
+        try {
+          if (forcePushAll) {
+            const prodRows = [
+              ...state.products.map((p) => productToRow(p, false)),
+              ...state.deletedProducts.map((d) => productToRow({ id: d.id, nombre: 'Eliminado' }, true, d.updated_at))
+            ];
+            const saleRows = [
+              ...state.sales.map((s) => saleToRow(s, false)),
+              ...state.deletedSales.map((d) => saleToRow({ id: d.id, descripcion: 'Eliminado', fecha: getTodayISO() }, true, d.updated_at))
+            ];
+            if (prodRows.length > 0) await sbUpsertChunks('catalogo', prodRows);
+            if (saleRows.length > 0) await sbUpsertChunks('ventas', saleRows);
+            await sbUpsertChunks('ajustes', [settingsToRow()]);
+
+            state.sync.dirtyProductIds = [];
+            state.sync.dirtySaleIds = [];
+            state.sync.dirtySettings = false;
+            state.sync.lastSyncedAt = new Date().toISOString();
+            persistState(false);
+            setSyncState('synced', `Todos los datos locales (${state.products.length} ítems, ${state.sales.length} ventas) fueron subidos a Supabase.`);
+            showToast('Subida completa a Supabase realizada', 'success');
+            return;
+          }
+
+          // 1. Descargar estado actual remoto
+          const [remoteProducts, remoteSales, remoteSettingsRows] = await Promise.all([
+            sbFetchAll('catalogo', 'order=updated_at.asc'),
+            sbFetchAll('ventas', 'order=updated_at.asc'),
+            sbFetchAll('ajustes', 'id=eq.main')
+          ]);
+
+          const remoteEmpty = remoteProducts.length === 0 && remoteSales.length === 0 && remoteSettingsRows.length === 0;
+
+          if (remoteEmpty && (state.products.length > 0 || state.sales.length > 0)) {
+            // Primera sincronización hacia una base vacía: subir cache local
+            const prodRows = state.products.map((p) => productToRow(p, false));
+            const saleRows = state.sales.map((s) => saleToRow(s, false));
+            if (prodRows.length > 0) await sbUpsertChunks('catalogo', prodRows);
+            if (saleRows.length > 0) await sbUpsertChunks('ventas', saleRows);
+            await sbUpsertChunks('ajustes', [settingsToRow()]);
+
+            state.sync.dirtyProductIds = [];
+            state.sync.dirtySaleIds = [];
+            state.sync.dirtySettings = false;
+            state.sync.lastSyncedAt = new Date().toISOString();
+            persistState(false);
+            setSyncState('synced', 'Base inicial creada en Supabase con tus datos locales.');
+            if (manual) showToast('Sincronizado: datos subidos a Supabase', 'success');
+            return;
+          }
+
+          // 2. Fusionar respetando cambios locales pendientes (dirty)
+          const dirtyProdSet = new Set(state.sync.dirtyProductIds);
+          const dirtySaleSet = new Set(state.sync.dirtySaleIds);
+
+          const prodMap = new Map(state.products.map((p) => [p.id, p]));
+          const delProdMap = new Map(state.deletedProducts.map((d) => [d.id, d]));
+
+          remoteProducts.forEach((r) => {
+            if (dirtyProdSet.has(r.id)) return; // local pendiente gana hasta que se suba
+            if (r.deleted) {
+              prodMap.delete(r.id);
+              delProdMap.set(r.id, { id: r.id, updated_at: r.updated_at || new Date().toISOString() });
+            } else {
+              prodMap.set(r.id, rowToProduct(r));
+              delProdMap.delete(r.id);
+            }
+          });
+
+          const saleMap = new Map(state.sales.map((s) => [s.id, s]));
+          const delSaleMap = new Map(state.deletedSales.map((d) => [d.id, d]));
+
+          remoteSales.forEach((r) => {
+            if (dirtySaleSet.has(r.id)) return;
+            if (r.deleted) {
+              saleMap.delete(r.id);
+              delSaleMap.set(r.id, { id: r.id, updated_at: r.updated_at || new Date().toISOString() });
+            } else {
+              saleMap.set(r.id, rowToSale(r));
+              delSaleMap.delete(r.id);
+            }
+          });
+
+          // 3. Subir únicamente cambios locales pendientes (o registros nuevos sin remoto aún)
+          const prodsToPush = [];
+          dirtyProdSet.forEach((id) => {
+            if (prodMap.has(id)) {
+              prodsToPush.push(productToRow(prodMap.get(id), false));
+            } else if (delProdMap.has(id)) {
+              prodsToPush.push(productToRow({ id, nombre: 'Eliminado' }, true, delProdMap.get(id).updated_at));
+            }
+          });
+
+          const salesToPush = [];
+          dirtySaleSet.forEach((id) => {
+            if (saleMap.has(id)) {
+              salesToPush.push(saleToRow(saleMap.get(id), false));
+            } else if (delSaleMap.has(id)) {
+              salesToPush.push(saleToRow({ id, descripcion: 'Eliminado', fecha: getTodayISO() }, true, delSaleMap.get(id).updated_at));
+            }
+          });
+
+          if (prodsToPush.length > 0) await sbUpsertChunks('catalogo', prodsToPush);
+          if (salesToPush.length > 0) await sbUpsertChunks('ventas', salesToPush);
+
+          // 4. Ajustes y categorías
+          const remoteSettings = remoteSettingsRows[0];
+          if (state.sync.dirtySettings || !remoteSettings) {
+            await sbUpsertChunks('ajustes', [settingsToRow()]);
+          } else {
+            state.settings = {
+              storeName: String(remoteSettings.store_name || state.settings.storeName).trim() || state.settings.storeName,
+              location: String(remoteSettings.location ?? '').trim(),
+              whatsapp: String(remoteSettings.whatsapp ?? '').replace(/[^\d]/g, ''),
+              pinEnabled: remoteSettings.pin_enabled !== undefined ? Boolean(remoteSettings.pin_enabled) : state.settings.pinEnabled,
+              pin: String(remoteSettings.pin ?? state.settings.pin).replace(/[^\d]/g, '').slice(0, 6)
+            };
+            if (Array.isArray(remoteSettings.categories) && remoteSettings.categories.length > 0) {
+              const catSet = new Set(remoteSettings.categories.map((c) => String(c).trim()).filter(Boolean));
+              prodMap.forEach((p) => { if (p.categoria) catSet.add(p.categoria); });
+              state.categories = Array.from(catSet).sort((a, b) => a.localeCompare(b, 'es'));
+            }
+          }
+
+          // Aplicar merge final
+          state.products = Array.from(prodMap.values());
+          state.deletedProducts = Array.from(delProdMap.values());
+          state.sales = Array.from(saleMap.values());
+          state.deletedSales = Array.from(delSaleMap.values());
+
+          const allCats = new Set(state.categories);
+          state.products.forEach((p) => { if (p.categoria) allCats.add(p.categoria); });
+          if (allCats.size === 0) allCats.add('General');
+          state.categories = Array.from(allCats).sort((a, b) => a.localeCompare(b, 'es'));
+
+          state.sync.dirtyProductIds = [];
+          state.sync.dirtySaleIds = [];
+          state.sync.dirtySettings = false;
+          state.sync.lastSyncedAt = new Date().toISOString();
+
+          rebuildSearchIndex();
+          persistState(false);
+          renderAll();
+          setSyncState('synced', `Sincronizado correctamente · ${state.products.length} ítems y ${state.sales.length} ventas al día.`);
+          if (manual) showToast('Sincronizado con Supabase', 'success');
+        } catch (err) {
+          const status = err && err.status;
+          const msg = String(err?.message || '');
+          if (status === 404 || msg.includes('PGRST205') || msg.includes('Could not find the table')) {
+            setSyncState('error', 'Las tablas aún no existen en Supabase. Copiá el script SQL de abajo y ejecutalo en SQL Editor.');
+            if (manual) showToast('Falta ejecutar el script SQL en Supabase', 'warning');
+          } else if (status === 401 || status === 403) {
+            setSyncState('error', 'Supabase rechazó el acceso (revisá las políticas RLS en el script SQL y la publishable key).');
+            if (manual) showToast('Error de permisos RLS en Supabase', 'warning');
+          } else if (!navigator.onLine) {
+            setSyncState('offline', 'Sin conexión a internet. Cambios guardados en localStorage.');
+            if (manual) showToast('Sin conexión · modo offline activo', 'warning');
+          } else {
+            setSyncState('error', 'No se pudo conectar con Supabase ahora. Todo sigue seguro en localStorage.');
+            if (manual) showToast('Error al sincronizar. Se reintentará luego.', 'warning');
+          }
+        } finally {
+          isSyncing = false;
+        }
       }
 
       function rebuildSearchIndex() {
@@ -2989,8 +3646,10 @@
           const idx = state.products.findIndex((p) => p.id === editId);
           if (idx >= 0) {
             state.products[idx] = { id: editId, codigo, categoria, nombre, medida, publico, mayorista, cuantoPagaron };
+            markProductDirty(editId);
+            markSettingsDirty();
             rebuildSearchIndex();
-            persistState();
+            persistState(true);
             showToast(`Ítem actualizado: ${nombre}`, 'success');
             resetItemForm(false);
             switchTab('catalogo');
@@ -2998,8 +3657,10 @@
         } else {
           const newItem = { id: uid('p'), codigo, categoria, nombre, medida, publico, mayorista, cuantoPagaron };
           state.products.unshift(newItem);
+          markProductDirty(newItem.id);
+          markSettingsDirty();
           rebuildSearchIndex();
-          persistState();
+          persistState(true);
           renderCategoryChips();
           if (keepAdding) {
             showToast(`Grabado (${codigo}). Listo para cargar otro.`, 'success');
@@ -3457,18 +4118,21 @@
               mayorista,
               cuantoPagaron
             };
+            markProductDirty(existing.id);
             updated++;
           } else {
             const newItem = { id: uid('p'), codigo, categoria, nombre, medida, publico, mayorista, cuantoPagaron };
             state.products.push(newItem);
             byCode.set(codigo, state.products.length - 1);
+            markProductDirty(newItem.id);
             created++;
           }
         }
 
         state.categories.sort((a, b) => a.localeCompare(b, 'es'));
+        if (newCats > 0) markSettingsDirty();
         rebuildSearchIndex();
-        persistState();
+        persistState(true);
         renderCategoriesList();
         renderCategoryChips();
         renderSaleProductSelect();
@@ -3517,6 +4181,42 @@
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
         document.getElementById('brand-btn').addEventListener('click', () => switchTab('catalogo'));
+
+        // Sync controls & connectivity listeners
+        document.getElementById('sync-status-btn').addEventListener('click', () => {
+          if (syncStatus === 'error') {
+            switchTab('ajustes');
+          } else {
+            syncWithSupabase({ manual: true });
+          }
+        });
+        document.getElementById('supabase-sync-now-btn').addEventListener('click', () => {
+          syncWithSupabase({ manual: true });
+        });
+        document.getElementById('supabase-push-all-btn').addEventListener('click', () => {
+          if (isLocked) return requestUnlock();
+          askConfirm(
+            'Subir todo a Supabase',
+            'Se subirán todos los productos, ventas y ajustes actuales de este navegador hacia la nube.',
+            () => syncWithSupabase({ manual: true, forcePushAll: true }),
+            'Subir ahora',
+            false
+          );
+        });
+        document.getElementById('supabase-copy-sql-btn').addEventListener('click', () => {
+          copyToClipboard(SUPABASE_SQL_SCRIPT, 'Script SQL copiado. Pegalo en Supabase SQL Editor.');
+        });
+        document.getElementById('supabase-download-sql-btn').addEventListener('click', () => {
+          downloadFile('supabase_schema.sql', SUPABASE_SQL_SCRIPT, 'text/sql;charset=utf-8;');
+          showToast('Archivo supabase_schema.sql descargado', 'success');
+        });
+        window.addEventListener('online', () => {
+          setSyncState('online', 'Conexión recuperada. Sincronizando...');
+          syncWithSupabase({ manual: false });
+        });
+        window.addEventListener('offline', () => {
+          setSyncState('offline', 'Sin conexión a internet. Trabajando con cache offline en localStorage.');
+        });
 
         // Lock controls
         document.getElementById('lock-toggle-btn').addEventListener('click', toggleLock);
@@ -3720,7 +4420,8 @@
           if (!existing) {
             state.categories.push(name);
             state.categories.sort((a, b) => a.localeCompare(b, 'es'));
-            persistState();
+            markSettingsDirty();
+            persistState(true);
           }
           renderCategorySelect(finalName);
           renderCategoryChips();
@@ -3755,9 +4456,10 @@
           if (!p) return;
           askConfirm('Eliminar ítem', `¿Eliminar "${p.nombre}" del catálogo?`, () => {
             state.products = state.products.filter((x) => x.id !== editId);
+            recordDeletedProduct(editId);
             quoteCart.delete(editId);
             rebuildSearchIndex();
-            persistState();
+            persistState(true);
             renderQuoteFab();
             resetItemForm(false);
             switchTab('catalogo');
@@ -3831,16 +4533,19 @@
                 pagado,
                 nota
               };
-              persistState();
+              markSaleDirty(editId);
+              persistState(true);
               resetSaleForm();
               renderSales();
               showToast('Venta actualizada y totales recalculados', 'success');
             }
           } else {
-            state.sales.unshift({ id: uid('s'), fecha, productId, descripcion, cantidad: qty, total, pagado, nota });
+            const newSale = { id: uid('s'), fecha, productId, descripcion, cantidad: qty, total, pagado, nota };
+            state.sales.unshift(newSale);
+            markSaleDirty(newSale.id);
             salesPeriod = 'mensual';
             salesFilterMonth = fecha.slice(0, 7);
-            persistState();
+            persistState(true);
             resetSaleForm();
             renderSales();
             showToast('Venta registrada', 'success');
@@ -3889,7 +4594,8 @@
             const s = state.sales.find((x) => x.id === id);
             if (!s) return;
             s.pagado = s.total;
-            persistState();
+            markSaleDirty(s.id);
+            persistState(true);
             renderSales();
             showToast('Saldo marcado como pagado completo', 'success');
           }
@@ -3899,7 +4605,8 @@
             if (!s) return;
             askConfirm('Eliminar venta', `¿Eliminar la venta "${s.descripcion}" por ${formatGs(s.total)}?`, () => {
               state.sales = state.sales.filter((x) => x.id !== id);
-              persistState();
+              recordDeletedSale(id);
+              persistState(true);
               renderSales();
               showToast('Venta eliminada y totales recalculados', 'success');
             }, 'Eliminar');
@@ -3934,7 +4641,8 @@
           state.categories.push(name);
           state.categories.sort((a, b) => a.localeCompare(b, 'es'));
           input.value = '';
-          persistState();
+          markSettingsDirty();
+          persistState(true);
           renderCategoriesList();
           renderCategoryChips();
           showToast(`Categoría creada: ${name}`, 'success');
@@ -3957,13 +4665,19 @@
             askConfirm('Eliminar categoría', msg, () => {
               state.categories = state.categories.filter((c) => c !== cat);
               if (count > 0) {
-                state.products.forEach((p) => { if (p.categoria === cat) p.categoria = 'General'; });
+                state.products.forEach((p) => {
+                  if (p.categoria === cat) {
+                    p.categoria = 'General';
+                    markProductDirty(p.id);
+                  }
+                });
                 if (!state.categories.includes('General')) state.categories.push('General');
                 state.categories.sort((a, b) => a.localeCompare(b, 'es'));
                 rebuildSearchIndex();
               }
               if (catalogCategory === cat) catalogCategory = '__ALL__';
-              persistState();
+              markSettingsDirty();
+              persistState(true);
               renderCategoriesList();
               renderCategoryChips();
               showToast('Categoría eliminada', 'success');
@@ -3979,12 +4693,18 @@
             closeModal('rename-cat-modal');
             return;
           }
-          state.products.forEach((p) => { if (p.categoria === oldName) p.categoria = newName; });
+          state.products.forEach((p) => {
+            if (p.categoria === oldName) {
+              p.categoria = newName;
+              markProductDirty(p.id);
+            }
+          });
           state.categories = Array.from(new Set(state.categories.map((c) => (c === oldName ? newName : c))))
             .sort((a, b) => a.localeCompare(b, 'es'));
           if (catalogCategory === oldName) catalogCategory = newName;
+          markSettingsDirty();
           rebuildSearchIndex();
-          persistState();
+          persistState(true);
           renderCategoriesList();
           renderCategoryChips();
           closeModal('rename-cat-modal');
@@ -4021,11 +4741,21 @@
 
         document.getElementById('import-json-replace-btn').addEventListener('click', () => {
           if (!pendingImportPayload) return;
+          const prevProdIds = state.products.map((p) => p.id);
+          const prevSaleIds = state.sales.map((s) => s.id);
           state = pendingImportPayload;
+          ensureSyncStruct();
+          const nextProdIds = new Set(state.products.map((p) => p.id));
+          const nextSaleIds = new Set(state.sales.map((s) => s.id));
+          prevProdIds.forEach((id) => { if (!nextProdIds.has(id)) recordDeletedProduct(id); });
+          prevSaleIds.forEach((id) => { if (!nextSaleIds.has(id)) recordDeletedSale(id); });
+          state.products.forEach((p) => markProductDirty(p.id));
+          state.sales.forEach((s) => markSaleDirty(s.id));
+          markSettingsDirty();
           pendingImportPayload = null;
           quoteCart.clear();
           rebuildSearchIndex();
-          persistState();
+          persistState(true);
           renderAll();
           closeModal('import-json-modal');
           showToast('Respaldo importado por completo', 'success');
@@ -4037,7 +4767,9 @@
           let addedP = 0;
           pendingImportPayload.products.forEach((p) => {
             if (!p.codigo || !existingCodes.has(p.codigo.toUpperCase())) {
-              state.products.push({ ...p, id: uid('p') });
+              const newItem = { ...p, id: uid('p') };
+              state.products.push(newItem);
+              markProductDirty(newItem.id);
               if (p.codigo) existingCodes.add(p.codigo.toUpperCase());
               addedP++;
             }
@@ -4047,14 +4779,16 @@
           pendingImportPayload.sales.forEach((s) => {
             if (!existingSaleIds.has(s.id)) {
               state.sales.push(s);
+              markSaleDirty(s.id);
               addedS++;
             }
           });
           state.categories = Array.from(new Set([...state.categories, ...pendingImportPayload.categories]))
             .sort((a, b) => a.localeCompare(b, 'es'));
+          markSettingsDirty();
           pendingImportPayload = null;
           rebuildSearchIndex();
-          persistState();
+          persistState(true);
           renderAll();
           closeModal('import-json-modal');
           showToast(`Combinado: +${addedP} ítems y +${addedS} ventas`, 'success');
@@ -4076,7 +4810,8 @@
           }
 
           state.settings = { storeName, location, whatsapp, pinEnabled, pin };
-          persistState();
+          markSettingsDirty();
+          persistState(true);
           renderHeaderBrand();
           showToast('Ajustes grabados', 'success');
         });
@@ -4088,14 +4823,24 @@
             'Restaurar datos demo',
             'Se cargarán los 10 productos realistas, 6 ventas en los últimos 3 meses y ajustes iniciales. ¿Continuar?',
             () => {
+              const prevProdIds = state.products.map((p) => p.id);
+              const prevSaleIds = state.sales.map((s) => s.id);
               state = buildDemoState();
+              ensureSyncStruct();
+              const nextProdIds = new Set(state.products.map((p) => p.id));
+              const nextSaleIds = new Set(state.sales.map((s) => s.id));
+              prevProdIds.forEach((id) => { if (!nextProdIds.has(id)) recordDeletedProduct(id); });
+              prevSaleIds.forEach((id) => { if (!nextSaleIds.has(id)) recordDeletedSale(id); });
+              state.products.forEach((p) => markProductDirty(p.id));
+              state.sales.forEach((s) => markSaleDirty(s.id));
+              markSettingsDirty();
               quoteCart.clear();
               catalogCategory = '__ALL__';
               catalogSearchQuery = '';
               salesPeriod = 'mensual';
               salesFilterMonth = getCurrentMonthISO();
               rebuildSearchIndex();
-              persistState();
+              persistState(true);
               renderAll();
               showToast('Datos demo restaurados', 'success');
             },
@@ -4106,8 +4851,9 @@
 
         document.getElementById('clear-sales-btn').addEventListener('click', () => {
           askConfirm('Borrar solo ventas', 'Se eliminará todo el historial de ventas. Los productos del catálogo se mantienen.', () => {
+            state.sales.forEach((s) => recordDeletedSale(s.id));
             state.sales = [];
-            persistState();
+            persistState(true);
             renderSales();
             showToast('Historial de ventas vaciado', 'success');
           }, 'Borrar ventas');
@@ -4115,12 +4861,15 @@
 
         document.getElementById('clear-all-btn').addEventListener('click', () => {
           askConfirm('Vaciar todo', 'Se borrarán todos los productos, ventas y categorías personalizadas de este navegador.', () => {
+            state.products.forEach((p) => recordDeletedProduct(p.id));
+            state.sales.forEach((s) => recordDeletedSale(s.id));
             state.products = [];
             state.sales = [];
             state.categories = ['General'];
+            markSettingsDirty();
             quoteCart.clear();
             rebuildSearchIndex();
-            persistState();
+            persistState(true);
             renderAll();
             showToast('Base local vaciada', 'success');
           }, 'Vaciar todo');
@@ -4132,6 +4881,7 @@
         renderHeaderBrand();
         renderLockUI();
         renderBackupStatus();
+        renderSyncUI();
         renderCategoryChips();
         renderCatalog();
         renderQuoteFab();
@@ -4147,6 +4897,12 @@
       resetItemForm(false);
       resetSaleForm();
       renderAll();
+      // Sincronización automática al iniciar cuando hay internet
+      if (navigator.onLine) {
+        syncWithSupabase({ manual: false });
+      } else {
+        setSyncState('offline', 'Sin conexión a internet. Trabajando con cache offline en localStorage.');
+      }
     })();
   </script>
 </body>
