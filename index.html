@@ -1524,6 +1524,294 @@
       }
     }
 
+    /* ================= CLIENTES ================= */
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .client-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .client-row:last-child {
+      border-bottom: none;
+    }
+
+    .client-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .client-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .client-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    /* ================= RECIBO / TICKET TÉRMICO ================= */
+    .receipt-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .receipt-stage {
+      background: #E2E8F0;
+      padding: 18px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .receipt-paper {
+      background: #FFFFFF;
+      color: #111827;
+      font-family: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.48;
+      padding: 20px 16px 24px;
+      width: 100%;
+      max-width: 316px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      border-radius: 2px;
+      font-variant-numeric: tabular-nums;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .receipt-paper.w-58 {
+      max-width: 232px;
+      font-size: 10.5px;
+      padding: 14px 10px 18px;
+    }
+
+    .receipt-paper.w-80 {
+      max-width: 316px;
+    }
+
+    .receipt-center {
+      text-align: center;
+    }
+
+    .receipt-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 0 auto 8px;
+    }
+
+    .receipt-logo-svg {
+      display: block;
+      width: 104px;
+      height: auto;
+    }
+
+    .receipt-paper.w-58 .receipt-logo-svg {
+      width: 82px;
+    }
+
+    .receipt-store {
+      font-family: var(--font);
+      font-size: 1.28em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+      margin: 0 0 2px;
+    }
+
+    .receipt-subline {
+      margin: 0;
+      font-size: 0.9em;
+      color: #334155;
+      line-height: 1.38;
+    }
+
+    .receipt-notice {
+      margin: 7px 0 0;
+      font-size: 0.72em;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.28;
+      color: #475569;
+    }
+
+    .receipt-divider {
+      border: 0;
+      border-top: 1px dashed #334155;
+      margin: 10px 0;
+    }
+
+    .receipt-meta-block {
+      margin: 2px 0;
+    }
+
+    .receipt-meta-line {
+      margin: 1.5px 0;
+      font-size: 0.94em;
+      color: #111827;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .receipt-items-block {
+      padding: 2px 0;
+    }
+
+    .receipt-item {
+      margin: 0 0 9px;
+    }
+
+    .receipt-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .receipt-item-name {
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .receipt-item-calc {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.96em;
+      color: #1E293B;
+    }
+
+    .receipt-item-sub {
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 3px 0;
+      font-size: 0.97em;
+      color: #1E293B;
+    }
+
+    .receipt-total-row > span:last-child {
+      white-space: nowrap;
+    }
+
+    .receipt-total-row.grand {
+      font-size: 1.08em;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 5px 0;
+    }
+
+    .receipt-total-row.pending {
+      font-weight: 700;
+      color: #92400E;
+      margin-top: 4px;
+    }
+
+    .receipt-thanks {
+      text-align: center;
+      font-weight: 400;
+      margin: 12px 0 0;
+      font-size: 0.92em;
+      color: #334155;
+      letter-spacing: 0.01em;
+    }
+
+    @media print {
+      @page {
+        margin: 4mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        min-height: 0 !important;
+      }
+
+      body.printing-receipt > *:not(#receipt-modal) {
+        display: none !important;
+      }
+
+      body.printing-receipt #receipt-modal {
+        position: static !important;
+        inset: auto !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+
+      body.printing-receipt #receipt-modal .modal-box {
+        max-width: none !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      body.printing-receipt #receipt-modal .modal-head,
+      body.printing-receipt #receipt-modal .modal-foot,
+      body.printing-receipt #receipt-modal .receipt-controls {
+        display: none !important;
+      }
+
+      body.printing-receipt #receipt-modal .modal-body {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      body.printing-receipt #receipt-modal .receipt-stage {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        justify-content: center !important;
+      }
+
+      body.printing-receipt #receipt-paper {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 2mm !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body.printing-receipt #receipt-paper.w-58 {
+        width: 54mm !important;
+        max-width: 54mm !important;
+      }
+
+      body.printing-receipt #receipt-paper.w-80 {
+        width: 76mm !important;
+        max-width: 76mm !important;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * {
         transition-duration: 0.01ms !important;
@@ -1696,8 +1984,11 @@
     <!-- ======= TAB 3: VENTAS ======= -->
     <section class="tab-panel" id="panel-ventas" aria-label="Registro e historial de ventas">
       <div class="page-head">
-        <h1 class="page-title">Ventas</h1>
-        <span class="page-meta" id="sales-total-meta">Historial editable con recálculo inmediato</span>
+        <div>
+          <h1 class="page-title">Ventas</h1>
+          <span class="page-meta" id="sales-total-meta">Historial editable con recálculo inmediato</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="open-clients-btn">Clientes (<span id="sales-clients-count">0</span>)</button>
       </div>
 
       <!-- Fixed 3 Months Summary -->
@@ -1759,6 +2050,27 @@
               <button type="button" class="btn btn-outline" id="sale-paid-full-btn">Pagó Todo</button>
             </div>
             <span class="field-hint tabular" id="sale-paid-preview">Gs. 0</span>
+          </div>
+        </div>
+
+        <div class="form-grid cols-3" style="margin-top: 12px;">
+          <div class="field">
+            <label for="sale-client-select">Cliente registrado (opcional)</label>
+            <select id="sale-client-select" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="sale-payment-method">Forma de pago</label>
+            <select id="sale-payment-method" class="select">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="QR">QR</option>
+              <option value="Crédito">Crédito</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sale-discount">Descuento (Gs., opcional)</label>
+            <input type="text" inputmode="numeric" id="sale-discount" class="input tabular" placeholder="0" />
           </div>
         </div>
 
@@ -1976,6 +2288,7 @@
           <h2 class="card-title">Datos de demostración y limpieza</h2>
           <p class="card-sub">Todo se guarda en este dispositivo mediante <code>localStorage</code>. Exportá un respaldo JSON antes de reiniciar.</p>
           <div class="btn-row">
+            <button type="button" class="btn btn-outline" id="settings-open-clients-btn">Gestionar clientes (<span id="settings-clients-count">0</span>)</button>
             <button type="button" class="btn btn-outline" id="restore-demo-btn">Restaurar datos demo</button>
             <button type="button" class="btn btn-danger-outline" id="clear-sales-btn">Borrar solo ventas</button>
             <button type="button" class="btn btn-danger-outline" id="clear-all-btn">Vaciar todo</button>
@@ -2167,6 +2480,125 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: CLIENTES ================= -->
+  <div class="modal-backdrop hidden" id="clients-modal" role="dialog" aria-modal="true" aria-labelledby="clients-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="clients-modal-title">Clientes</h2>
+        <button type="button" class="modal-close" data-close-modal="clients-modal" aria-label="Cerrar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="client-form" novalidate style="display:flex; flex-direction:column; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <input type="hidden" id="client-edit-id" value="" />
+          <div class="form-grid cols-2">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="client-name">Nombre *</label>
+              <input type="text" id="client-name" class="input" placeholder="Ej: Carlos Benítez" required />
+            </div>
+            <div class="field">
+              <label for="client-phone">Teléfono / WhatsApp</label>
+              <input type="tel" id="client-phone" class="input tabular" placeholder="Ej: 595981123456" />
+            </div>
+            <div class="field">
+              <label for="client-ciruc">CI / RUC (opcional)</label>
+              <input type="text" id="client-ciruc" class="input tabular" placeholder="Ej: 3456789-0" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-success btn-sm" id="client-save-btn">Grabar Cliente</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="client-cancel-edit-btn">Cancelar edición</button>
+            <button type="button" class="btn btn-outline btn-sm" id="clients-copy-sql-btn" style="margin-left:auto;">Copiar SQL clientes</button>
+          </div>
+        </form>
+
+        <div class="field">
+          <input type="search" id="clients-search" class="input" style="min-height:40px;" placeholder="Buscar cliente por nombre, teléfono o CI/RUC..." />
+        </div>
+
+        <div class="client-list" id="clients-list"></div>
+      </div>
+      <div class="modal-foot">
+        <div class="btn-row" style="justify-content:space-between; width:100%;">
+          <span class="field-hint" id="clients-modal-meta">0 clientes registrados</span>
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="clients-modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RECIBO TÉRMICO ================= -->
+  <div class="modal-backdrop hidden" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="receipt-modal-title">Comprobante / Recibo</h2>
+        <button type="button" class="modal-close" data-close-modal="receipt-modal" aria-label="Cerrar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-controls">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:600; color:var(--text-secondary);">Ancho de ticket:</span>
+            <div class="segmented" role="tablist" aria-label="Ancho de ticket">
+              <button type="button" class="seg-btn" data-ticket-width="58">58mm</button>
+              <button type="button" class="seg-btn active" data-ticket-width="80">80mm</button>
+            </div>
+          </div>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="receipt-client-select" style="font-size:12px;">Cliente registrado</label>
+              <select id="receipt-client-select" class="select" style="min-height:38px; font-size:13.5px;"></select>
+            </div>
+            <div class="field">
+              <label for="receipt-payment-select" style="font-size:12px;">Pago</label>
+              <select id="receipt-payment-select" class="select" style="min-height:38px; font-size:13.5px;">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="QR">QR</option>
+                <option value="Crédito">Crédito</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="receipt-client-name" style="font-size:12px;">Nombre</label>
+              <input type="text" id="receipt-client-name" class="input" style="min-height:36px; font-size:13px;" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label for="receipt-client-phone" style="font-size:12px;">Tel / WhatsApp</label>
+              <input type="tel" id="receipt-client-phone" class="input tabular" style="min-height:36px; font-size:13px;" placeholder="595981..." />
+            </div>
+            <div class="field">
+              <label for="receipt-client-ciruc" style="font-size:12px;">CI / RUC</label>
+              <input type="text" id="receipt-client-ciruc" class="input tabular" style="min-height:36px; font-size:13px;" placeholder="Opcional" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="receipt-discount" style="font-size:12px;">Descuento (Gs., opcional)</label>
+            <input type="text" inputmode="numeric" id="receipt-discount" class="input tabular" style="min-height:36px; font-size:13px;" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="receipt-stage">
+          <div class="receipt-paper w-80" id="receipt-paper" aria-label="Vista previa de recibo térmico"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="btn-row" style="width:100%;">
+          <button type="button" class="btn btn-primary" id="receipt-print-btn" style="flex:1;">Imprimir / PDF</button>
+          <a class="btn btn-success" id="receipt-wa-link" href="#" target="_blank" rel="noopener noreferrer" style="flex:1;">Enviar por WhatsApp</a>
+        </div>
+        <div class="btn-row" style="justify-content:space-between; width:100%;">
+          <button type="button" class="btn btn-outline btn-sm" id="receipt-copy-btn">Copiar texto</button>
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="receipt-modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TOAST REGION ================= -->
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
@@ -2268,6 +2700,41 @@ create policy "ventas_anon_all" on public.ventas for all to anon, authenticated 
 
 drop policy if exists "ajustes_anon_all" on public.ajustes;
 create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticated using (true) with check (true);`;
+      const SUPABASE_CLIENTES_SQL = `-- Ferretería Programa Plus · Tabla OPCIONAL: public.clientes
+-- No modifica catalogo, ventas ni ajustes existentes.
+
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create table if not exists public.clientes (
+  id text primary key,
+  nombre text not null,
+  telefono text not null default '',
+  ci_ruc text not null default '',
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists clientes_nombre_idx on public.clientes (nombre);
+create index if not exists clientes_updated_at_idx on public.clientes (updated_at desc);
+
+drop trigger if exists trg_clientes_updated_at on public.clientes;
+create trigger trg_clientes_updated_at
+  before update on public.clientes
+  for each row
+  execute function public.set_updated_at();
+
+alter table public.clientes enable row level security;
+
+drop policy if exists "clientes_anon_all" on public.clientes;
+create policy "clientes_anon_all" on public.clientes for all to anon, authenticated using (true) with check (true);`;
       const MONTHS_ES = [
         'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
         'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
@@ -2518,9 +2985,12 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           sync: {
             dirtyProductIds: [],
             dirtySaleIds: [],
+            dirtyClientIds: [],
             dirtySettings: false,
             lastSyncedAt: null
           },
+          clients: [],
+          deletedClients: [],
           lastSavedAt: new Date().toISOString()
         };
       }
@@ -2542,6 +3012,9 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
       let salesFilterMonth = getCurrentMonthISO();
       let salesFilterYear = String(new Date().getFullYear());
       let salesSearchQuery = '';
+      let clientsSearchQuery = '';
+      let activeReceiptSaleId = null;
+      let receiptWidth = '80';
 
       let pendingConfirmCallback = null;
       let pendingImportPayload = null;
@@ -2583,7 +3056,19 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
               cantidad: Number(s.cantidad) > 0 ? Number(s.cantidad) : 1,
               total: parseGs(s.total),
               pagado: parseGs(s.pagado),
-              nota: String(s.nota || '').trim()
+              nota: String(s.nota || '').trim(),
+              clienteId: s.clienteId ? String(s.clienteId) : '',
+              pago: String(s.pago || 'Efectivo').trim() || 'Efectivo',
+              descuento: parseGs(s.descuento || 0)
+            }))
+          : [];
+
+        const clients = Array.isArray(raw.clients)
+          ? raw.clients.filter((c) => c && c.nombre).map((c) => ({
+              id: String(c.id || uid('c')),
+              nombre: String(c.nombre || '').trim(),
+              telefono: String(c.telefono || '').trim(),
+              ciRuc: String(c.ciRuc ?? c.ci_ruc ?? '').trim()
             }))
           : [];
 
@@ -2609,9 +3094,17 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
             }))
           : [];
 
+        const deletedClients = Array.isArray(raw.deletedClients)
+          ? raw.deletedClients.filter((x) => x && x.id).map((x) => ({
+              id: String(x.id),
+              updated_at: String(x.updated_at || new Date().toISOString())
+            }))
+          : [];
+
         const sync = {
           dirtyProductIds: Array.isArray(raw.sync?.dirtyProductIds) ? Array.from(new Set(raw.sync.dirtyProductIds.map(String))) : [],
           dirtySaleIds: Array.isArray(raw.sync?.dirtySaleIds) ? Array.from(new Set(raw.sync.dirtySaleIds.map(String))) : [],
+          dirtyClientIds: Array.isArray(raw.sync?.dirtyClientIds) ? Array.from(new Set(raw.sync.dirtyClientIds.map(String))) : [],
           dirtySettings: Boolean(raw.sync?.dirtySettings),
           lastSyncedAt: raw.sync?.lastSyncedAt ? String(raw.sync.lastSyncedAt) : null
         };
@@ -2621,8 +3114,10 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           products,
           categories: Array.from(catSet).sort((a, b) => a.localeCompare(b, 'es')),
           sales,
+          clients,
           deletedProducts,
           deletedSales,
+          deletedClients,
           settings,
           sync,
           lastSavedAt: raw.lastSavedAt || new Date().toISOString()
@@ -2645,10 +3140,13 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
 
       function ensureSyncStruct() {
         if (!state.sync) {
-          state.sync = { dirtyProductIds: [], dirtySaleIds: [], dirtySettings: false, lastSyncedAt: null };
+          state.sync = { dirtyProductIds: [], dirtySaleIds: [], dirtyClientIds: [], dirtySettings: false, lastSyncedAt: null };
         }
+        if (!Array.isArray(state.sync.dirtyClientIds)) state.sync.dirtyClientIds = [];
+        if (!Array.isArray(state.clients)) state.clients = [];
         if (!Array.isArray(state.deletedProducts)) state.deletedProducts = [];
         if (!Array.isArray(state.deletedSales)) state.deletedSales = [];
+        if (!Array.isArray(state.deletedClients)) state.deletedClients = [];
       }
 
       function markProductDirty(id) {
@@ -2661,6 +3159,12 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         ensureSyncStruct();
         if (!id) return;
         if (!state.sync.dirtySaleIds.includes(id)) state.sync.dirtySaleIds.push(id);
+      }
+
+      function markClientDirty(id) {
+        ensureSyncStruct();
+        if (!id) return;
+        if (!state.sync.dirtyClientIds.includes(id)) state.sync.dirtyClientIds.push(id);
       }
 
       function markSettingsDirty() {
@@ -2682,6 +3186,14 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         state.deletedSales = state.deletedSales.filter((x) => x.id !== id);
         state.deletedSales.push({ id, updated_at: now });
         markSaleDirty(id);
+      }
+
+      function recordDeletedClient(id) {
+        ensureSyncStruct();
+        const now = new Date().toISOString();
+        state.deletedClients = state.deletedClients.filter((x) => x.id !== id);
+        state.deletedClients.push({ id, updated_at: now });
+        markClientDirty(id);
       }
 
       function persistState(triggerCloudSync = false) {
@@ -2925,6 +3437,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
             if (prodRows.length > 0) await sbUpsertChunks('catalogo', prodRows);
             if (saleRows.length > 0) await sbUpsertChunks('ventas', saleRows);
             await sbUpsertChunks('ajustes', [settingsToRow()]);
+            await syncClientsOptional(true);
 
             state.sync.dirtyProductIds = [];
             state.sync.dirtySaleIds = [];
@@ -2990,7 +3503,14 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
               saleMap.delete(r.id);
               delSaleMap.set(r.id, { id: r.id, updated_at: r.updated_at || new Date().toISOString() });
             } else {
-              saleMap.set(r.id, rowToSale(r));
+              const localPrev = saleMap.get(r.id);
+              const remoteSale = rowToSale(r);
+              if (localPrev) {
+                remoteSale.clienteId = localPrev.clienteId || '';
+                remoteSale.pago = localPrev.pago || 'Efectivo';
+                remoteSale.descuento = parseGs(localPrev.descuento || 0);
+              }
+              saleMap.set(r.id, remoteSale);
               delSaleMap.delete(r.id);
             }
           });
@@ -3052,6 +3572,9 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           state.sync.dirtySettings = false;
           state.sync.lastSyncedAt = new Date().toISOString();
 
+          // Sincronización OPCIONAL y tolerante a errores para la tabla public.clientes
+          await syncClientsOptional(false);
+
           rebuildSearchIndex();
           persistState(false);
           renderAll();
@@ -3075,6 +3598,58 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           }
         } finally {
           isSyncing = false;
+        }
+      }
+
+      async function syncClientsOptional(forcePushAll = false) {
+        try {
+          ensureSyncStruct();
+          if (forcePushAll) {
+            const rows = [
+              ...state.clients.map((c) => ({ id: c.id, nombre: c.nombre, telefono: c.telefono || '', ci_ruc: c.ciRuc || '', deleted: false })),
+              ...state.deletedClients.map((d) => ({ id: d.id, nombre: 'Eliminado', telefono: '', ci_ruc: '', deleted: true, updated_at: d.updated_at }))
+            ];
+            if (rows.length > 0) await sbUpsertChunks('clientes', rows);
+            state.sync.dirtyClientIds = [];
+            return;
+          }
+          const remoteClients = await sbFetchAll('clientes', 'order=updated_at.asc');
+          const dirtyClientSet = new Set(state.sync.dirtyClientIds);
+          const clientMap = new Map(state.clients.map((c) => [c.id, c]));
+          const delClientMap = new Map(state.deletedClients.map((d) => [d.id, d]));
+
+          remoteClients.forEach((r) => {
+            if (dirtyClientSet.has(r.id)) return;
+            if (r.deleted) {
+              clientMap.delete(r.id);
+              delClientMap.set(r.id, { id: r.id, updated_at: r.updated_at || new Date().toISOString() });
+            } else {
+              clientMap.set(r.id, {
+                id: String(r.id),
+                nombre: String(r.nombre || '').trim(),
+                telefono: String(r.telefono || '').trim(),
+                ciRuc: String(r.ci_ruc || '').trim()
+              });
+              delClientMap.delete(r.id);
+            }
+          });
+
+          const toPush = [];
+          dirtyClientSet.forEach((id) => {
+            if (clientMap.has(id)) {
+              const c = clientMap.get(id);
+              toPush.push({ id: c.id, nombre: c.nombre, telefono: c.telefono || '', ci_ruc: c.ciRuc || '', deleted: false });
+            } else if (delClientMap.has(id)) {
+              toPush.push({ id, nombre: 'Eliminado', telefono: '', ci_ruc: '', deleted: true, updated_at: delClientMap.get(id).updated_at });
+            }
+          });
+          if (toPush.length > 0) await sbUpsertChunks('clientes', toPush);
+
+          state.clients = Array.from(clientMap.values()).filter((c) => c.nombre);
+          state.deletedClients = Array.from(delClientMap.values());
+          state.sync.dirtyClientIds = [];
+        } catch (err) {
+          // Opcional: si public.clientes aún no existe o falla, NO interrumpe ni marca Error sync.
         }
       }
 
@@ -3748,8 +4323,12 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         document.getElementById('sale-note').value = '';
         document.getElementById('sale-total').value = '';
         document.getElementById('sale-paid').value = '';
+        document.getElementById('sale-client-select').value = '';
+        document.getElementById('sale-payment-method').value = 'Efectivo';
+        document.getElementById('sale-discount').value = '';
         setSaleMode(state.products.length > 0 ? 'catalog' : 'free');
         renderSaleProductSelect();
+        renderClientSelects();
         recalcSaleTotalFromProduct();
         updateSaleBalanceUI();
       }
@@ -3773,6 +4352,10 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         document.getElementById('sale-total').value = formatNumberDots(s.total);
         document.getElementById('sale-paid').value = formatNumberDots(s.pagado);
         document.getElementById('sale-note').value = s.nota;
+        renderClientSelects();
+        document.getElementById('sale-client-select').value = s.clienteId || '';
+        document.getElementById('sale-payment-method').value = s.pago || 'Efectivo';
+        document.getElementById('sale-discount').value = s.descuento ? formatNumberDots(s.descuento) : '';
         updateSaleBalanceUI();
         document.getElementById('sale-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -3920,12 +4503,14 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
                   <div class="month-metric-val${saldo > 0 ? ' pending' : ''}">${formatGs(saldo)}</div>
                 </div>
               </div>
-              ${isLocked ? '' : `
               <div class="btn-row">
-                ${saldo > 0 ? `<button type="button" class="btn btn-success btn-sm" data-action="settle-sale" data-id="${escapeHtml(s.id)}">Saldar</button>` : ''}
-                <button type="button" class="btn btn-outline btn-sm" data-action="edit-sale" data-id="${escapeHtml(s.id)}">Editar</button>
-                <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-sale" data-id="${escapeHtml(s.id)}">Eliminar</button>
-              </div>`}
+                <button type="button" class="btn btn-primary btn-sm" data-action="open-receipt" data-id="${escapeHtml(s.id)}">Recibo</button>
+                ${isLocked ? '' : `
+                  ${saldo > 0 ? `<button type="button" class="btn btn-success btn-sm" data-action="settle-sale" data-id="${escapeHtml(s.id)}">Saldar</button>` : ''}
+                  <button type="button" class="btn btn-outline btn-sm" data-action="edit-sale" data-id="${escapeHtml(s.id)}">Editar</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-sale" data-id="${escapeHtml(s.id)}">Eliminar</button>
+                `}
+              </div>
             </article>
           `;
         }).join('');
@@ -3944,13 +4529,14 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
                 ${saldo > 0 ? `${formatGs(saldo)} (Pendiente)` : 'Pagado'}
               </td>
               <td class="text-right" style="white-space:nowrap;">
-                ${isLocked ? '<span style="color:var(--muted); font-size:12px;">Bloqueado</span>' : `
-                  <div class="btn-row" style="justify-content:flex-end; flex-wrap:nowrap;">
+                <div class="btn-row" style="justify-content:flex-end; flex-wrap:nowrap;">
+                  <button type="button" class="btn btn-primary btn-sm" data-action="open-receipt" data-id="${escapeHtml(s.id)}">Recibo</button>
+                  ${isLocked ? '' : `
                     ${saldo > 0 ? `<button type="button" class="btn btn-success btn-sm" data-action="settle-sale" data-id="${escapeHtml(s.id)}">Saldar</button>` : ''}
                     <button type="button" class="btn btn-outline btn-sm" data-action="edit-sale" data-id="${escapeHtml(s.id)}">Editar</button>
                     <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-sale" data-id="${escapeHtml(s.id)}">Eliminar</button>
-                  </div>
-                `}
+                  `}
+                </div>
               </td>
             </tr>
           `;
@@ -4155,15 +4741,285 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         } catch (err) {
           kb = 0;
         }
+        const clientsLen = Array.isArray(state.clients) ? state.clients.length : 0;
         const statusHtml = `
           <strong class="ok">✓ Grabado · ${state.products.length} ítems</strong>
           <span>${state.sales.length} ventas</span>
+          <span>${clientsLen} clientes</span>
           <span>${state.categories.length} categorías</span>
           <span>Actualizado: ${formatTimestamp(state.lastSavedAt)}</span>
           <span>~${Math.max(1, kb)} KB local</span>
         `;
         document.getElementById('settings-backup-status').innerHTML = statusHtml;
         document.getElementById('backup-inline-stats').innerHTML = statusHtml;
+        const sc = document.getElementById('sales-clients-count');
+        if (sc) sc.textContent = String(clientsLen);
+        const stc = document.getElementById('settings-clients-count');
+        if (stc) stc.textContent = String(clientsLen);
+      }
+
+      /* ================= CLIENTES ================= */
+      function getClientById(id) {
+        return (state.clients || []).find((c) => c.id === id) || null;
+      }
+
+      function renderClientSelects() {
+        const sorted = [...(state.clients || [])].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+        const opts = `<option value="">— Sin cliente seleccionado —</option>` + sorted.map((c) => {
+          const extra = c.ciRuc ? ` · ${c.ciRuc}` : (c.telefono ? ` · ${c.telefono}` : '');
+          return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}${escapeHtml(extra)}</option>`;
+        }).join('');
+
+        const saleSel = document.getElementById('sale-client-select');
+        if (saleSel) {
+          const prev = saleSel.value;
+          saleSel.innerHTML = opts;
+          if (prev && sorted.some((c) => c.id === prev)) saleSel.value = prev;
+        }
+        const recSel = document.getElementById('receipt-client-select');
+        if (recSel) {
+          const prev = recSel.value;
+          recSel.innerHTML = opts;
+          if (prev && sorted.some((c) => c.id === prev)) recSel.value = prev;
+        }
+      }
+
+      function resetClientForm() {
+        document.getElementById('client-edit-id').value = '';
+        document.getElementById('client-name').value = '';
+        document.getElementById('client-phone').value = '';
+        document.getElementById('client-ciruc').value = '';
+        document.getElementById('client-save-btn').textContent = 'Grabar Cliente';
+        document.getElementById('client-cancel-edit-btn').classList.add('hidden');
+      }
+
+      function renderClientsList() {
+        const q = normalizeText(clientsSearchQuery);
+        const all = [...(state.clients || [])].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+        const filtered = q
+          ? all.filter((c) => normalizeText(`${c.nombre} ${c.telefono} ${c.ciRuc}`).includes(q))
+          : all;
+        const listEl = document.getElementById('clients-list');
+        document.getElementById('clients-modal-meta').textContent = `${all.length} ${all.length === 1 ? 'cliente registrado' : 'clientes registrados'}`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="client-row"><span class="client-meta">${all.length === 0 ? 'Todavía no cargaste clientes. Agregá el primero arriba.' : 'No se encontraron clientes con esa búsqueda.'}</span></div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((c) => {
+          const meta = [c.telefono ? `Tel: ${c.telefono}` : '', c.ciRuc ? `CI/RUC: ${c.ciRuc}` : ''].filter(Boolean).join(' · ') || 'Sin teléfono ni CI/RUC';
+          return `
+            <div class="client-row">
+              <div class="client-info">
+                <div class="client-name">${escapeHtml(c.nombre)}</div>
+                <div class="client-meta">${escapeHtml(meta)}</div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" data-action="edit-client" data-id="${escapeHtml(c.id)}">Editar</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-client" data-id="${escapeHtml(c.id)}">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openClientsModal() {
+        renderClientsList();
+        openModal('clients-modal');
+      }
+
+      /* ================= RECIBO / TICKET TÉRMICO ================= */
+      function formatGuaraniTicket(amount) {
+        const n = Math.round(Number(amount) || 0);
+        const sign = n < 0 ? '-' : '';
+        const abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return `${sign}${abs} ₲`;
+      }
+
+      function getTicketShortId(saleId) {
+        const idx = state.sales.findIndex((x) => x.id === saleId);
+        if (idx >= 0) return String(state.sales.length - idx);
+        const clean = String(saleId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        return clean.slice(-4) || '1';
+      }
+
+      function getReceiptStoreTitle() {
+        const configured = String(state.settings.storeName || '').trim();
+        if (!configured || configured === 'Ferretería Programa Plus') {
+          return 'Ferretería Carlos';
+        }
+        return configured;
+      }
+
+      function getReceiptLogoSvg() {
+        return `
+          <svg class="receipt-logo-svg" viewBox="0 0 180 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferretería Carlos">
+            <!-- Hexagonal industrial badge -->
+            <polygon points="90,8 124,27 124,65 90,84 56,65 56,27" fill="#0F172A"/>
+            <polygon points="90,14 118,30 118,62 90,78 62,62 62,30" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+            <!-- Crossed wrench & bolt accent -->
+            <g transform="translate(90,46)" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-16 14 L12 -14" stroke="#FFFFFF" stroke-width="5.2"/>
+              <path d="M12 -14 L16 -18 L20 -14 L14 -8" fill="#FFFFFF"/>
+              <circle cx="15" cy="-15" r="4.8" fill="#0F172A"/>
+              <path d="M-15 -14 L15 14" stroke="#60A5FA" stroke-width="4.2"/>
+              <rect x="-21" y="-19" width="11" height="8" rx="1.5" transform="rotate(43 -15 -15)" fill="#FFFFFF"/>
+              <polygon points="0,-7 6,-3.5 6,3.5 0,7 -6,3.5 -6,-3.5" fill="#F59E0B" stroke="#0F172A" stroke-width="1.5"/>
+              <circle cx="0" cy="0" r="2.2" fill="#0F172A"/>
+            </g>
+            <!-- Wordmark ribbon -->
+            <rect x="8" y="88" width="164" height="28" rx="5" fill="#0F172A"/>
+            <rect x="12" y="92" width="156" height="20" rx="3" fill="none" stroke="#F59E0B" stroke-width="1.2"/>
+            <text x="90" y="106" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="800" letter-spacing="0.55">FERRETERÍA CARLOS</text>
+          </svg>
+        `;
+      }
+
+      function getReceiptContext() {
+        const s = state.sales.find((x) => x.id === activeReceiptSaleId);
+        if (!s) return null;
+        const cName = document.getElementById('receipt-client-name').value.trim();
+        const cPhone = document.getElementById('receipt-client-phone').value.trim();
+        const cCiRuc = document.getElementById('receipt-client-ciruc').value.trim();
+        const pago = document.getElementById('receipt-payment-select').value || 'Efectivo';
+        const descuento = parseGs(document.getElementById('receipt-discount').value);
+        const displaySubtotal = descuento > 0 ? s.total + descuento : s.total;
+        const displayTotal = s.total;
+        const qty = Number(s.cantidad) > 0 ? Number(s.cantidad) : 1;
+        const unitPrice = Math.round(displaySubtotal / qty);
+        const saldo = Math.max(0, displayTotal - s.pagado);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mi = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const fechaHora = `${s.fecha} ${hh}:${mi}:${ss}`;
+        const rawPhone = String(state.settings.whatsapp || '').replace(/[^\d]/g, '');
+        const storePhone = rawPhone ? `+${rawPhone}` : '';
+
+        return {
+          sale: s,
+          storeTitle: getReceiptStoreTitle(),
+          storePhone,
+          ticketNo: getTicketShortId(s.id),
+          fechaHora,
+          pago,
+          cName,
+          cPhone,
+          cCiRuc,
+          descuento,
+          subtotal: displaySubtotal,
+          total: displayTotal,
+          pagado: s.pagado,
+          saldo,
+          qty,
+          unitPrice
+        };
+      }
+
+      function buildReceiptText(ctx) {
+        const lines = [];
+        lines.push(`*${ctx.storeTitle}*`);
+        if (state.settings.location) lines.push(state.settings.location);
+        if (ctx.storePhone) lines.push(ctx.storePhone);
+        lines.push('COMPROBANTE INTERNO - NO VÁLIDO COMO FACTURA FISCAL');
+        lines.push('--------------------------------');
+        lines.push(`Ticket: #${ctx.ticketNo}`);
+        lines.push(`Fecha: ${ctx.fechaHora}`);
+        lines.push(`Pago: ${ctx.pago}`);
+        const clientParts = [ctx.cName, ctx.cPhone, ctx.cCiRuc ? `CI ${ctx.cCiRuc}` : ''].filter(Boolean);
+        if (clientParts.length > 0) lines.push(`Cliente: ${clientParts.join(' - ')}`);
+        lines.push('--------------------------------');
+        lines.push(`${ctx.sale.descripcion}`);
+        lines.push(`${ctx.qty} unit × ${formatGuaraniTicket(ctx.unitPrice)}  ${formatGuaraniTicket(ctx.subtotal)}`);
+        lines.push('--------------------------------');
+        lines.push(`Subtotal: ${formatGuaraniTicket(ctx.subtotal)}`);
+        lines.push(`Descuento: -${formatGuaraniTicket(ctx.descuento)}`);
+        lines.push(`*TOTAL: ${formatGuaraniTicket(ctx.total)}*`);
+        lines.push(`Pagó: ${formatGuaraniTicket(ctx.pagado)}`);
+        if (ctx.saldo > 0) lines.push(`Saldo pendiente: ${formatGuaraniTicket(ctx.saldo)}`);
+        lines.push('--------------------------------');
+        lines.push('Gracias por su compra');
+        return lines.join('\n');
+      }
+
+      function renderReceiptPreview() {
+        const ctx = getReceiptContext();
+        if (!ctx) return;
+
+        const paper = document.getElementById('receipt-paper');
+        paper.className = `receipt-paper w-${receiptWidth}`;
+        document.querySelectorAll('[data-ticket-width]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.ticketWidth === receiptWidth);
+        });
+
+        const clientParts = [ctx.cName, ctx.cPhone, ctx.cCiRuc ? `CI ${ctx.cCiRuc}` : ''].filter(Boolean);
+        const clientLine = clientParts.length > 0 ? clientParts.join(' - ') : 'Cliente ocasional';
+
+        paper.innerHTML = `
+          <div class="receipt-center">
+            <div class="receipt-logo-wrap">${getReceiptLogoSvg()}</div>
+            <p class="receipt-store">${escapeHtml(ctx.storeTitle)}</p>
+            ${state.settings.location ? `<p class="receipt-subline">${escapeHtml(state.settings.location)}</p>` : ''}
+            ${ctx.storePhone ? `<p class="receipt-subline">${escapeHtml(ctx.storePhone)}</p>` : ''}
+            <p class="receipt-notice">COMPROBANTE INTERNO - NO VÁLIDO COMO FACTURA FISCAL</p>
+          </div>
+          <hr class="receipt-divider" />
+          <div class="receipt-meta-block">
+            <div class="receipt-meta-line">Ticket: #${escapeHtml(ctx.ticketNo)}</div>
+            <div class="receipt-meta-line">Fecha: ${escapeHtml(ctx.fechaHora)}</div>
+            <div class="receipt-meta-line">Pago: ${escapeHtml(ctx.pago)}</div>
+            <div class="receipt-meta-line">Cliente: ${escapeHtml(clientLine)}</div>
+          </div>
+          <hr class="receipt-divider" />
+          <div class="receipt-items-block">
+            <div class="receipt-item">
+              <div class="receipt-item-name">${escapeHtml(ctx.sale.descripcion)}</div>
+              <div class="receipt-item-calc">
+                <span>${ctx.qty} unit × ${formatGuaraniTicket(ctx.unitPrice)}</span>
+                <span class="receipt-item-sub">${formatGuaraniTicket(ctx.subtotal)}</span>
+              </div>
+            </div>
+          </div>
+          <hr class="receipt-divider" />
+          <div class="receipt-total-row"><span>Subtotal</span><span>${formatGuaraniTicket(ctx.subtotal)}</span></div>
+          <div class="receipt-total-row"><span>Descuento</span><span>-${formatGuaraniTicket(ctx.descuento)}</span></div>
+          <div class="receipt-total-row grand"><span>TOTAL</span><span>${formatGuaraniTicket(ctx.total)}</span></div>
+          <div class="receipt-total-row"><span>Pagó</span><span>${formatGuaraniTicket(ctx.pagado)}</span></div>
+          ${ctx.saldo > 0 ? `<div class="receipt-total-row pending"><span>Saldo pendiente</span><span>${formatGuaraniTicket(ctx.saldo)}</span></div>` : ''}
+          <hr class="receipt-divider" />
+          <p class="receipt-thanks">Gracias por su compra</p>
+        `;
+
+        const text = buildReceiptText(ctx);
+        const cleanPhone = ctx.cPhone.replace(/[^\d]/g, '');
+        const waUrl = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
+          : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        document.getElementById('receipt-wa-link').href = waUrl;
+      }
+
+      function openReceiptModal(saleId) {
+        const s = state.sales.find((x) => x.id === saleId);
+        if (!s) return;
+        activeReceiptSaleId = s.id;
+        renderClientSelects();
+
+        let matchedClient = s.clienteId ? getClientById(s.clienteId) : null;
+        if (!matchedClient && s.nota) {
+          const notaNorm = normalizeText(s.nota);
+          matchedClient = (state.clients || []).find((c) => c.nombre && notaNorm.includes(normalizeText(c.nombre))) || null;
+        }
+
+        document.getElementById('receipt-client-select').value = matchedClient ? matchedClient.id : '';
+        document.getElementById('receipt-client-name').value = matchedClient ? matchedClient.nombre : (s.nota || '');
+        document.getElementById('receipt-client-phone').value = matchedClient ? matchedClient.telefono : '';
+        document.getElementById('receipt-client-ciruc').value = matchedClient ? matchedClient.ciRuc : '';
+        document.getElementById('receipt-payment-select').value = s.pago || 'Efectivo';
+        document.getElementById('receipt-discount').value = s.descuento ? formatNumberDots(s.descuento) : '';
+
+        renderReceiptPreview();
+        openModal('receipt-modal');
       }
 
       function renderSettingsForm() {
@@ -4494,6 +5350,9 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           const total = parseGs(document.getElementById('sale-total').value);
           const pagado = parseGs(document.getElementById('sale-paid').value);
           const nota = document.getElementById('sale-note').value.trim();
+          const clienteId = document.getElementById('sale-client-select').value || '';
+          const pago = document.getElementById('sale-payment-method').value || 'Efectivo';
+          const descuento = parseGs(document.getElementById('sale-discount').value);
 
           let productId = '';
           let descripcion = '';
@@ -4531,7 +5390,10 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
                 cantidad: qty,
                 total,
                 pagado,
-                nota
+                nota,
+                clienteId,
+                pago,
+                descuento
               };
               markSaleDirty(editId);
               persistState(true);
@@ -4540,7 +5402,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
               showToast('Venta actualizada y totales recalculados', 'success');
             }
           } else {
-            const newSale = { id: uid('s'), fecha, productId, descripcion, cantidad: qty, total, pagado, nota };
+            const newSale = { id: uid('s'), fecha, productId, descripcion, cantidad: qty, total, pagado, nota, clienteId, pago, descuento };
             state.sales.unshift(newSale);
             markSaleDirty(newSale.id);
             salesPeriod = 'mensual';
@@ -4588,6 +5450,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           const btn = e.target.closest('[data-action]');
           if (!btn) return;
           const id = btn.dataset.id;
+          if (btn.dataset.action === 'open-receipt') openReceiptModal(id);
           if (btn.dataset.action === 'edit-sale') startEditSale(id);
           if (btn.dataset.action === 'settle-sale') {
             if (isLocked) return requestUnlock();
@@ -4614,6 +5477,112 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         };
         document.getElementById('sales-list-mobile').addEventListener('click', handleSaleAction);
         document.getElementById('sales-table-body').addEventListener('click', handleSaleAction);
+
+        // Clientes modal & form
+        document.getElementById('open-clients-btn').addEventListener('click', openClientsModal);
+        document.getElementById('settings-open-clients-btn').addEventListener('click', openClientsModal);
+        document.getElementById('clients-search').addEventListener('input', (e) => {
+          clientsSearchQuery = e.target.value;
+          renderClientsList();
+        });
+        document.getElementById('clients-copy-sql-btn').addEventListener('click', () => {
+          copyToClipboard(SUPABASE_CLIENTES_SQL, 'SQL opcional de clientes copiado');
+        });
+        document.getElementById('client-cancel-edit-btn').addEventListener('click', resetClientForm);
+        document.getElementById('client-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('client-edit-id').value.trim();
+          const nombre = document.getElementById('client-name').value.trim();
+          const telefono = document.getElementById('client-phone').value.trim();
+          const ciRuc = document.getElementById('client-ciruc').value.trim();
+          if (!nombre) {
+            showToast('Escribí el nombre del cliente', 'warning');
+            document.getElementById('client-name').focus();
+            return;
+          }
+          ensureSyncStruct();
+          if (editId) {
+            const idx = state.clients.findIndex((c) => c.id === editId);
+            if (idx >= 0) {
+              state.clients[idx] = { id: editId, nombre, telefono, ciRuc };
+              markClientDirty(editId);
+              showToast(`Cliente actualizado: ${nombre}`, 'success');
+            }
+          } else {
+            const c = { id: uid('c'), nombre, telefono, ciRuc };
+            state.clients.push(c);
+            markClientDirty(c.id);
+            showToast(`Cliente guardado: ${nombre}`, 'success');
+          }
+          persistState(true);
+          resetClientForm();
+          renderClientsList();
+          renderClientSelects();
+        });
+        document.getElementById('clients-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const c = getClientById(id);
+          if (!c) return;
+          if (btn.dataset.action === 'edit-client') {
+            document.getElementById('client-edit-id').value = c.id;
+            document.getElementById('client-name').value = c.nombre;
+            document.getElementById('client-phone').value = c.telefono;
+            document.getElementById('client-ciruc').value = c.ciRuc;
+            document.getElementById('client-save-btn').textContent = 'Guardar Cambios';
+            document.getElementById('client-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('client-name').focus();
+          } else if (btn.dataset.action === 'delete-client') {
+            askConfirm('Eliminar cliente', `¿Eliminar a "${c.nombre}" de la lista de clientes?`, () => {
+              state.clients = state.clients.filter((x) => x.id !== id);
+              recordDeletedClient(id);
+              persistState(true);
+              renderClientsList();
+              renderClientSelects();
+              showToast('Cliente eliminado', 'success');
+            }, 'Eliminar');
+          }
+        });
+        document.getElementById('sale-client-select').addEventListener('change', (e) => {
+          const c = getClientById(e.target.value);
+          if (c && !document.getElementById('sale-note').value.trim()) {
+            document.getElementById('sale-note').value = c.nombre;
+          }
+        });
+
+        // Recibo térmico modal
+        document.querySelectorAll('[data-ticket-width]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            receiptWidth = btn.dataset.ticketWidth;
+            renderReceiptPreview();
+          });
+        });
+        document.getElementById('receipt-client-select').addEventListener('change', (e) => {
+          const c = getClientById(e.target.value);
+          if (c) {
+            document.getElementById('receipt-client-name').value = c.nombre;
+            document.getElementById('receipt-client-phone').value = c.telefono;
+            document.getElementById('receipt-client-ciruc').value = c.ciRuc;
+          }
+          renderReceiptPreview();
+        });
+        ['receipt-payment-select', 'receipt-client-name', 'receipt-client-phone', 'receipt-client-ciruc', 'receipt-discount'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', renderReceiptPreview);
+          document.getElementById(id).addEventListener('change', renderReceiptPreview);
+        });
+        document.getElementById('receipt-copy-btn').addEventListener('click', () => {
+          const ctx = getReceiptContext();
+          if (ctx) copyToClipboard(buildReceiptText(ctx), 'Recibo copiado para WhatsApp');
+        });
+        document.getElementById('receipt-print-btn').addEventListener('click', () => {
+          document.body.classList.add('printing-receipt');
+          window.print();
+          setTimeout(() => document.body.classList.remove('printing-receipt'), 500);
+        });
+        window.addEventListener('afterprint', () => {
+          document.body.classList.remove('printing-receipt');
+        });
 
         // Batch & Categories
         document.getElementById('batch-save-btn').addEventListener('click', processBatchImport);
@@ -4730,7 +5699,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
               const clean = sanitizeState(parsed);
               pendingImportPayload = clean;
               document.getElementById('import-json-summary').textContent =
-                `Archivo válido: ${clean.products.length} ítems, ${clean.categories.length} categorías y ${clean.sales.length} ventas. ¿Querés reemplazar todo o combinar con los datos actuales?`;
+                `Archivo válido: ${clean.products.length} ítems, ${clean.categories.length} categorías, ${clean.sales.length} ventas y ${(clean.clients || []).length} clientes. ¿Querés reemplazar todo o combinar con los datos actuales?`;
               openModal('import-json-modal');
             } catch (err) {
               showToast('El archivo JSON no es válido', 'danger');
@@ -4743,14 +5712,18 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           if (!pendingImportPayload) return;
           const prevProdIds = state.products.map((p) => p.id);
           const prevSaleIds = state.sales.map((s) => s.id);
+          const prevClientIds = (state.clients || []).map((c) => c.id);
           state = pendingImportPayload;
           ensureSyncStruct();
           const nextProdIds = new Set(state.products.map((p) => p.id));
           const nextSaleIds = new Set(state.sales.map((s) => s.id));
+          const nextClientIds = new Set(state.clients.map((c) => c.id));
           prevProdIds.forEach((id) => { if (!nextProdIds.has(id)) recordDeletedProduct(id); });
           prevSaleIds.forEach((id) => { if (!nextSaleIds.has(id)) recordDeletedSale(id); });
+          prevClientIds.forEach((id) => { if (!nextClientIds.has(id)) recordDeletedClient(id); });
           state.products.forEach((p) => markProductDirty(p.id));
           state.sales.forEach((s) => markSaleDirty(s.id));
+          state.clients.forEach((c) => markClientDirty(c.id));
           markSettingsDirty();
           pendingImportPayload = null;
           quoteCart.clear();
@@ -4763,6 +5736,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
 
         document.getElementById('import-json-merge-btn').addEventListener('click', () => {
           if (!pendingImportPayload) return;
+          ensureSyncStruct();
           const existingCodes = new Set(state.products.map((p) => p.codigo.toUpperCase()).filter(Boolean));
           let addedP = 0;
           pendingImportPayload.products.forEach((p) => {
@@ -4783,6 +5757,15 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
               addedS++;
             }
           });
+          const existingClientIds = new Set(state.clients.map((c) => c.id));
+          let addedC = 0;
+          (pendingImportPayload.clients || []).forEach((c) => {
+            if (!existingClientIds.has(c.id)) {
+              state.clients.push(c);
+              markClientDirty(c.id);
+              addedC++;
+            }
+          });
           state.categories = Array.from(new Set([...state.categories, ...pendingImportPayload.categories]))
             .sort((a, b) => a.localeCompare(b, 'es'));
           markSettingsDirty();
@@ -4791,7 +5774,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
           persistState(true);
           renderAll();
           closeModal('import-json-modal');
-          showToast(`Combinado: +${addedP} ítems y +${addedS} ventas`, 'success');
+          showToast(`Combinado: +${addedP} ítems, +${addedS} ventas y +${addedC} clientes`, 'success');
         });
 
         // Settings form
@@ -4887,6 +5870,7 @@ create policy "ajustes_anon_all" on public.ajustes for all to anon, authenticate
         renderQuoteFab();
         renderCategorySelect();
         renderSaleProductSelect();
+        renderClientSelects();
         renderSales();
         renderCategoriesList();
         renderSettingsForm();
